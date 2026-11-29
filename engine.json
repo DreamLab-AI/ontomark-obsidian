@@ -1,7 +1,7 @@
 {
   "repository": "DreamLab-AI/ontomark",
-  "tag": "v0.12.0",
-  "asset": "ontomark-engine-0.12.0.tar.gz",
-  "sha256": "52a0a3c3da096a99bf82968c8aeefc49ae640a019f81e416e76ddd75b56e264c",
-  "source": "b903e060ecbb08e61d1e1d53b421d4c5dd9a614a"
+  "tag": "v0.13.0",
+  "asset": "ontomark-engine-0.13.0.tar.gz",
+  "sha256": "fb56ec548782676b77ecf1bde299e4aa53b075189f17491e40f5fbf6a499615b",
+  "source": "3f92c4a22834afc00914b0cf5797594bdf02dd74"
 }
