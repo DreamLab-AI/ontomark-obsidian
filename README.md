@@ -224,3 +224,7 @@ npm run test:offline
 ## Licence
 
 MIT OR Apache-2.0. The repository carries the licences and [third-party notices](THIRD-PARTY-NOTICES.md); [upstream credits](https://github.com/DreamLab-AI/ontomark/blob/main/docs/UPSTREAMS.md) cover the engine's components.
+
+### Reviewing ontology evidence
+
+A proposed correspondence can change what the vault implies even when its labels look familiar. Review the identifiers and diff before confirming an edit. [ADR-OBS-006](docs/adr/ADR-OBS-006-local-proof-review.md) describes a possible offline evidence view. It is inactive. The plugin does not currently run a Lean checker.

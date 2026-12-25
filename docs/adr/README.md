@@ -2,7 +2,7 @@
 
 # Architecture Decision Records
 
-_5 record(s). Regenerate with_ `bash scripts/adr-ledger.sh write`.
+_6 record(s). Regenerate with_ `bash scripts/adr-ledger.sh write`.
 
 | ID | Title | Domain | Date | Decision | Impl | Activation | Supersedes | Superseded by | Owner | Repo |
 |----|-------|--------|------|----------|------|------------|------------|---------------|-------|------|
@@ -11,3 +11,4 @@ _5 record(s). Regenerate with_ `bash scripts/adr-ledger.sh write`.
 | [ADR-OBS-003](ADR-OBS-003-ingest-action-and-offline-contract.md) | one ingest action, and what it does to the offline contract | — | 2026-10-12 | proposed | none | inactive | — | — | jjohare | ontomark-obsidian |
 | [ADR-OBS-004](ADR-OBS-004-in-note-sparql-after-dot-triples.md) | SPARQL in a note, after Dot Triples | — | 2026-10-13 | accepted | partial | live | — | — | jjohare | ontomark-obsidian |
 | [ADR-OBS-005](ADR-OBS-005-excluded-folders.md) | Excluded folders are the host's job | — | 2026-10-17 | accepted | partial | live | — | — | jjohare | ontomark-obsidian |
+| [ADR-OBS-006](ADR-OBS-006-local-proof-review.md) | Keep local evidence review separate from editing | — | 2026-12-25 | proposed | none | inactive | — | — | jjohare | ontomark-obsidian |
