@@ -13,7 +13,7 @@ jobs:
       - run: npm run test:offline
   adr-ledger:
     # Estate ADR ledger gate (docs/adr/.ledger.json). The checker is fetched from
-    # agentbox at a pinned commit and verified against a pinned sha256 by
+    # Stratum at a pinned commit and verified against a pinned sha256 by
     # scripts/adr-ledger.sh; nothing is vendored.
     runs-on: ubuntu-latest
     steps:
