@@ -8,6 +8,8 @@ https://github.com/user-attachments/assets/5a129220-975a-4ac9-b501-d2b0365022cb
 
 *Quick tour (2:09): graph, ontology panel, SPARQL queries and reviewed edits. [Open the video issue](https://github.com/DreamLab-AI/ontomark-obsidian/issues/1).*
 
+**Work through a change offline.** Open a note in the ontology panel, follow inferred parents in the graph and run a SPARQL query inside the vault. Review the frontmatter diff before saving an edit. Model-assisted import is optional.
+
 ## Why bother?
 
 Backlinks tell you two notes are related. They cannot tell you *how*. An ontology can: Rex **is a** Dog, Dog **is a kind of** Animal, so Rex is an Animal, and anyone, human or agent, asking "which animals are in this vault?" gets Rex without you ever writing that down.
