@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # adr-ledger.sh — run the estate's canonical ADR ledger checker against docs/adr.
 #
-# The checker is NOT vendored here. It lives in DreamLab-AI/agentbox
+# The checker is NOT vendored here. It lives in DreamLab-AI/stratum
 # (scripts/adr-index-gen.js) and is fetched at the commit pinned below; the
 # download is verified against the pinned sha256 BEFORE node runs it, so a moved
 # tag, a force-pushed branch or a tampered mirror fails closed. To adopt a newer
@@ -15,8 +15,8 @@
 # docs/adr/.ledger.json.
 set -euo pipefail
 
-ADR_CHECKER_REPO="DreamLab-AI/agentbox"
-ADR_CHECKER_SHA="1ea5494a1a9eca5e8da62a3f7db7354970b1c0f2"
+ADR_CHECKER_REPO="DreamLab-AI/stratum"
+ADR_CHECKER_SHA="e4a8fd8c0f4d6b5cadfd509d0fa9c740e8f254b8"
 ADR_CHECKER_SHA256="58c4bfcfa5732931c277605875f7c4c58d7622b0a7ff759e38341ed57c30e04c"
 # Overridable only to point at a mirror or a file:// copy; the sha256 still applies.
 ADR_CHECKER_URL="${ADR_CHECKER_URL:-https://raw.githubusercontent.com/${ADR_CHECKER_REPO}/${ADR_CHECKER_SHA}/scripts/adr-index-gen.js}"
