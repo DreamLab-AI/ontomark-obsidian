@@ -46,6 +46,12 @@ instance-of: ["[[Dog]]"]
 
 Open **Ontology graph**. Solid edges are what you wrote; the dashed `Rex → Animal` edge is what the reasoner worked out. No folder layout, no special syntax beyond three frontmatter keys.
 
+### Try changing a premise
+
+Open the Dog note in the example and remove its parent link in a scratch copy. After the index refreshes, look for the dashed link from Rex to Animal. Rex still belongs to Dog. The inference to Animal depended on the line you removed. Restore the link and check that the inference returns.
+
+When reporting a difference between the editor and an exported graph, include the three notes, the plugin’s engine version and the [Ontomark CLI](https://github.com/DreamLab-AI/ontomark) version used for the export. They can advance independently.
+
 ## What you get
 
 | | |
