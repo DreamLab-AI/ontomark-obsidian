@@ -1,14 +1,20 @@
+<div align="center">
+
 # Ontomark for Obsidian
 
-[Install](#install) · [Try three notes](#three-notes-is-enough-to-start) · [Features](#what-you-get) · [Status](#working-status) · [Engine](https://github.com/DreamLab-AI/ontomark)
+### Make your vault mean something to a machine, without changing how you write
 
-**Make your vault mean something to a machine, without changing how you write.** Add a `type` and a parent link to a note's frontmatter and Ontomark turns your vault into an ontology: it draws the hierarchy, works out what follows from it, answers precise questions about it, and shows every proposed change as a diff before anything is written. Notes stay plain Markdown. Nothing leaves your computer unless you choose to connect a model.
+**TypeScript + Rust/WASM** · **MIT OR Apache-2.0** · **`v0.9.0`** · **Offline-first**
+
+[Install](#install) · [Try three notes](#three-notes-is-enough-to-start) · [Features](#what-you-get) · [Architecture](#how-the-pieces-fit) · [VisionFlow](#ecosystem-and-documentation) · [Status](#working-status)
+
+</div>
+
+Add a `type` and a parent link to a note's frontmatter and Ontomark turns your Obsidian vault into an ontology: it draws the hierarchy, derives what follows from it with an embedded OWL 2 EL reasoner, answers in-note SPARQL queries, and shows every proposed edit as a diff before touching a file. Notes stay plain Markdown and nothing leaves your machine unless you enable an optional model endpoint.
 
 https://github.com/user-attachments/assets/5a129220-975a-4ac9-b501-d2b0365022cb
 
 *Quick tour (2:09): graph, ontology panel, SPARQL queries and reviewed edits. [Open the video issue](https://github.com/DreamLab-AI/ontomark-obsidian/issues/1).*
-
-**Work through a change offline.** Open a note in the ontology panel, follow inferred parents in the graph and run a SPARQL query inside the vault. Review the frontmatter diff before saving an edit. Model-assisted import is optional.
 
 ## Why bother?
 
@@ -46,12 +52,6 @@ instance-of: ["[[Dog]]"]
 
 Open **Ontology graph**. Solid edges are what you wrote; the dashed `Rex → Animal` edge is what the reasoner worked out. No folder layout, no special syntax beyond three frontmatter keys.
 
-### Try changing a premise
-
-Open the Dog note in the example and remove its parent link in a scratch copy. After the index refreshes, look for the dashed link from Rex to Animal. Rex still belongs to Dog. The inference to Animal depended on the line you removed. Restore the link and check that the inference returns.
-
-When reporting a difference between the editor and an exported graph, include the three notes, the plugin’s engine version and the [Ontomark CLI](https://github.com/DreamLab-AI/ontomark) version used for the export. They can advance independently.
-
 ## What you get
 
 | | |
@@ -81,31 +81,22 @@ Language models are good at reading a note and bad at being trusted with your on
 
 Ingest uses the configured absolute HTTP(S) URL and sends a configured key in an authorisation header. The URL must use https, except plain http to this machine (`localhost`, `*.localhost`, `127.0.0.0/8`, `[::1]`). An http endpoint on any other host, such as a model server on your own network, is refused unless you turn on *Allow plain http to other hosts*; the key and the note text then cross the network unencrypted. The same rule applies to the Jev endpoint. A run is bounded at 64 chunks, 60 s per call and 10 minutes overall; past the overall limit no further chunk is sent and nothing is applied. Use an endpoint you trust to handle the note text and credentials. Obsidian's `requestUrl` can follow redirects without exposing the final URL, so the plugin cannot guarantee that the configured host is the only destination. It rejects a 3xx status if one is returned to it; that does not prevent a redirect already followed by the host layer. Redirect behaviour has not received installed-desktop acceptance. See [`ingest-transport.ts`](src/ingest-transport.ts) and [ADR-OBS-003](docs/adr/ADR-OBS-003-ingest-action-and-offline-contract.md).
 
-### Jev option (optional, off by default)
+<details>
+<summary><strong>Jev option (experimental, off by default)</strong></summary>
 
 > Proposed research candidates. The wiring and its fallback tests show the option is safe to switch on, not that it helps; none of the three has been evaluated against its baseline.
 
-Jev is TypeSafe's typed-decision model (`POST /v1/systemone`: Choice, Score, Noul). The option adds three opt-in helpers beside the existing ones. **Everything below is off until you turn on *Use Jev typed decisions* in settings *and* type an endpoint.** With it off, no request is built, nothing leaves your machine, and the plugin behaves exactly as before; the commands and the query row below are not even shown.
-
-**What leaves, and where.** Only to the endpoint you type (the full `/v1/systemone` URL; there is no default address and nothing is read from the environment), only when you use one of these actions, and only this:
+Jev is TypeSafe's typed-decision model (`POST /v1/systemone`: Choice, Score, Noul). **Everything below is off until you turn on *Use Jev typed decisions* in settings *and* type an endpoint.** With it off, no request is built, nothing leaves your machine, and the commands and query row are hidden.
 
 | Action | Item | What is sent |
 |---|---|---|
-| *Extract facts from this note*, after the engine has grounded the model's answer | OB-01-S1-01 semantic verifier | The note's title, and for each accepted fact its key, the value as it would be written, and the verbatim quote the engine located. Not the rest of the note. |
-| *Suggest query (Jev)* in the SPARQL panel | OB-02-S1-01 query template picker | Your question, the labels and kinds of vault entities it mentions, and the names of the fixed query templates. |
-| *Propose a frontmatter edit from a sentence (Jev)* | OB-03-S1-01 edit proposal | Your sentence, the note's title and current type, and the labels and kinds of entities it mentions. |
+| *Extract facts from this note* (post-grounding) | OB-01-S1-01 semantic verifier | Note title plus each accepted fact's key, value and verbatim quote (not the rest of the note) |
+| *Suggest query (Jev)* in SPARQL panel | OB-02-S1-01 query template picker | Question, referenced entity labels/kinds and fixed query template names |
+| *Propose a frontmatter edit from a sentence (Jev)* | OB-03-S1-01 edit proposal | Sentence, note title/type and referenced entity labels/kinds |
 
-Notes are private by default, so the toggle's own text repeats this, and the API key is held in memory only (never in `data.json`) and may be empty for a keyless local endpoint. Prefer a local decision model; use a hosted endpoint only for notes you would send there anyway.
+Authority stays with the engine and with you: Jev never writes, signs or approves. All three helpers reuse the single `requestUrl` transport in `src/ingest-transport.ts`, time out after 4 s with no retries, keep API keys in memory only, and fall back cleanly to the offline engine (`test/jev.test.ts`).
 
-**Authority stays with the engine and with you.** Jev only chooses or checks; it never writes, signs or approves.
-
-- *Verifier.* A fact Jev doubts gets a visible warning in the review dialog. It is dropped only if you set *Withhold facts Jev rates at or below* above 0 (default 0: never), and then the engine's own `ingest_accept` is run again on the surviving proposals, so quote grounding, vocabulary grounding, kind and conflict checks, the source-digest guard and the diff you must Apply all still decide the patch. The review dialog says which of three states applies: Jev checked every fact; Jev rejected a fact (withheld as `judged_unsupported`); or Jev could not verify, with the reason. When it could not verify and the threshold is above 0, the run fails closed: every fact Jev did not verify is withheld as `not_verified` and left out of the patch. At threshold 0 the facts are kept and a warning says they were not checked. If a re-run would write anything the plain run did not, nothing is offered for writing.
-- *Query picker.* Jev picks one of five fixed read-only templates, one entity and a dataset. The SPARQL text is compiled in code (an IRI must be one the index holds) and only placed in the editor; you read it and press Run, under the panel's usual forbidden forms and row/time bounds.
-- *Edit proposal.* Jev picks one of *make class / individual / property* or *add parent* (a parent must be an existing entity with a unique note name). The proposal is built by the same guarded-edit API as the menu commands and shown as a diff. There is no action that sets `public`, creates an entity or edits the body.
-
-**Fallback.** The helper does nothing and the plugin carries on as before (for the verifier, see the fail-closed rule above), with one line in the console (`ontomark-jev: fallback reason=… question-set=…`, never any note text), when: the switch is off; there is no valid endpoint; the request errors or exceeds **4 s** (no retries); the status is not 2xx (429 and 529 included); the body does not parse; an answer is missing or of the wrong type; a Choice key is outside the offered set; or confidence is below your *Jev minimum confidence* (default 0.6; the verifier uses its own probability test). Question sets are versioned (`ontomark-obsidian.fact-support/1`, `…query-template/1`, `…edit-intent/1`).
-
-The network call is the same single `requestUrl` call assisted ingest uses; `npm run check:bundle` still proves it is named exactly once, in `src/ingest-transport.ts`. The Jev option adds no other network code, no URL literal, and no dependency. The offline release test (`npm run test:offline`) is for the default, switched-off configuration; the enabled path is covered by mocked-transport unit tests (`test/jev.test.ts`), not by a live call.
+</details>
 
 ### SPARQL in a note
 
@@ -206,12 +197,16 @@ Other keys are kept as annotations. The default **Generic** profile works in any
 
 ## Ecosystem and documentation
 
-This repository is only the Obsidian interface. If you want to go deeper:
+| Sibling | Relationship |
+|---|---|
+| [Ontomark](https://github.com/DreamLab-AI/ontomark) (`0.17.2`) | Rust/WASM engine, CLI, shared `ontomark-graph` renderer and publication compiler (this plugin pins its engine in `engine.json`) |
+| [vowl-wasm](https://github.com/DreamLab-AI/vowl-wasm) (`0.4.0`) | Embedded WebAssembly force-layout engine with collision and component gravity |
+| [Vellum](https://github.com/DreamLab-AI/vellum-markdown-editor) (`0.6.0`) | VS Code live Markdown editor sharing the same `ontomark-graph` + `vowl-wasm` note graph |
+| [VisionClaw](https://github.com/DreamLab-AI/VisionClaw), [Loom](https://github.com/DreamLab-AI/loom) & [knowledgeGraph](https://github.com/DreamLab-AI/knowledgeGraph) | Spatial graph exploration, generation-pinned model grounding and public corpus distribution built from Ontomark bundles |
+| [Stratum](https://github.com/DreamLab-AI/stratum) (`0.1.0-alpha.31`) | Syncs local vaults through member Solid pods via `stratum vault` and ships ontology authoring skills |
+| [VisionFlow](https://github.com/DreamLab-AI/VisionFlow) | Ecosystem canon, compatibility records and cross-repo diagrams |
 
-- **[Ontomark](https://github.com/DreamLab-AI/ontomark)**: the engine, CLI, shared graph and publication compiler. This plugin pins its engine independently.
-- **[VisionFlow](https://github.com/DreamLab-AI/VisionFlow)**: the ecosystem architecture, compatibility records and diagrams. The plugin is the local authoring surface; it is not the agent runtime, grounding server or public corpus publisher.
-- **[Dot Triples](https://github.com/cristianvasquez/dot-triples-plugin)** by Cristian Vasquez: every note, field and link in a vault as RDF, queried with SPARQL. The in-note query block here follows it, and the engine's [bridge](https://github.com/DreamLab-AI/ontomark/tree/main/bridges/dot-triples) lifts its output into Ontomark's vocabulary.
-- Local decisions: [ADR-OBS-001](docs/adr/ADR-OBS-001-shared-graph.md), [ADR-OBS-002](docs/adr/ADR-OBS-002-assisted-ingest-boundary-and-estate-notes.md), [ADR-OBS-003](docs/adr/ADR-OBS-003-ingest-action-and-offline-contract.md), [ADR-OBS-004](docs/adr/ADR-OBS-004-in-note-sparql-after-dot-triples.md); [desktop acceptance record](docs/desktop-acceptance.md).
+Also see [Dot Triples](https://github.com/cristianvasquez/dot-triples-plugin) by Cristian Vasquez (the inspiration for in-note SPARQL, bridged by Ontomark's [bridge](https://github.com/DreamLab-AI/ontomark/tree/main/bridges/dot-triples)), local decisions ([ADR-OBS-001](docs/adr/ADR-OBS-001-shared-graph.md) – [ADR-OBS-005](docs/adr/ADR-OBS-005-excluded-folders.md)), and the [desktop acceptance record](docs/desktop-acceptance.md).
 
 <details>
 <summary>Build and test from source</summary>
